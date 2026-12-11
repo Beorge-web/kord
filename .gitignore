@@ -1,0 +1,19 @@
+# Dependencies & packaged binaries
+node_modules/
+release/
+release-stage/
+bin/*.exe
+bin/*.dll
+
+# Local runtime state & logs
+data/
+*.log
+.tmp-*
+
+# Legacy pre-Electron prototype & machine-specific helper scripts
+server.mjs
+public/
+start-studio.vbs
+launch-t3code-v2rayn.*
+switch-v2rayn-to-10818.*
+revert-v2rayn-to-10808.*

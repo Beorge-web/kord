@@ -1,0 +1,568 @@
+/* =============================================================================
+   KORD — High-Visibility Global Mode, PC-Wide Force Rules & Real App Icons
+   Matches KORD industrial graphite + copper/amber hardware aesthetic
+   ============================================================================= */
+
+@keyframes kord-pulse-glow {
+  0%, 100% {
+    opacity: .98;
+    transform: scale(1);
+  }
+  50% {
+    opacity: .56;
+    transform: scale(1.14);
+  }
+}
+
+@keyframes kord-rmode-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: .55;
+    transform: scale(.86);
+  }
+}
+
+/* ── 1. App-wide Global Mode Banner (directly beneath .titlebar, visible on ALL tabs) ── */
+.global-banner {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 18px;
+  min-height: 40px;
+  flex: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--c, var(--c-copper)) 26%, #181310) 0%,
+    color-mix(in srgb, var(--c, var(--c-copper)) 14%, #151718) 56%,
+    color-mix(in srgb, var(--c, var(--c-copper)) 20%, #171411) 100%
+  );
+  border-bottom: 1.5px solid color-mix(in srgb, var(--c, var(--c-copper)) 64%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .06),
+    0 8px 22px -12px color-mix(in srgb, var(--c, var(--c-copper)) 48%, #000);
+  color: var(--bone);
+  font-size: 12px;
+}
+
+.global-banner[hidden] {
+  display: none !important;
+}
+
+.global-banner.is-global-active .gb-text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.global-banner .gb-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c, var(--c-copper));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, var(--c-copper)) 28%, transparent),
+              0 0 10px color-mix(in srgb, var(--c, var(--c-copper)) 55%, transparent);
+  flex: none;
+  animation: kord-pulse-glow .85s ease-in-out 3;
+}
+
+.global-banner .gb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7.5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c, var(--c-copper)) 28%, #16110e);
+  border: 1px solid color-mix(in srgb, var(--c, var(--c-copper)) 72%, transparent);
+  font: 700 9.5px/1 var(--f-display);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: #ffe3ce;
+  flex: none;
+  white-space: nowrap;
+}
+
+.global-banner .gb-slot-name,
+.global-banner #globalBannerSlot {
+  font-weight: 700;
+  color: var(--bone);
+  white-space: nowrap;
+}
+
+.global-banner .gb-detail,
+.global-banner #globalBannerDetail {
+  color: color-mix(in srgb, var(--bone) 76%, var(--muted));
+  font-size: 11.5px;
+  min-width: 0;
+}
+
+.global-banner #btnBackToSplit,
+.global-banner .gb-exit-btn {
+  flex: none;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--c, var(--c-copper)) 68%, var(--bone));
+  background: color-mix(in srgb, var(--c, var(--c-copper)) 22%, #191614);
+  color: var(--bone);
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+  transition: background .14s ease, border-color .14s ease, transform .12s ease;
+}
+
+.global-banner #btnBackToSplit:hover,
+.global-banner .gb-exit-btn:hover {
+  background: color-mix(in srgb, var(--c, var(--c-copper)) 36%, #1f1916);
+  border-color: var(--bone);
+  color: #fff;
+}
+
+/* ── 2. Topbar Global Mode Segmented Button ── */
+.seg-group.rmode button[data-rmode="global"].is-on {
+  position: relative;
+  background: linear-gradient(180deg, rgba(240, 138, 75, .36), rgba(240, 138, 75, .22));
+  color: #ffe0ca;
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 138, 75, .74),
+    0 0 14px -3px rgba(240, 138, 75, .52);
+}
+
+.seg-group.rmode button[data-rmode="global"].is-on::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffb27d;
+  box-shadow: 0 0 0 2.5px rgba(240, 138, 75, .26);
+  flex: none;
+  animation: kord-rmode-pulse .85s ease-in-out 3;
+}
+
+/* ── 3. Split-Mode PC-Wide Global Force Rules Strip (top of #board) ── */
+.force-global-strip {
+  position: relative;
+  z-index: 6;
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 9px;
+  padding: 7px 18px;
+  background: linear-gradient(
+    90deg,
+    rgba(245, 158, 11, .15) 0%,
+    rgba(240, 138, 75, .08) 65%,
+    rgba(245, 158, 11, .04) 100%
+  );
+  border-bottom: 1px solid rgba(245, 158, 11, .38);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.force-global-strip .fgs-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, .2);
+  border: 1px solid rgba(245, 158, 11, .5);
+  color: #fcd34d;
+  font-size: 10.5px;
+  flex: none;
+}
+
+.force-global-strip .fgs-label {
+  font-weight: 600;
+  color: #fcd89a;
+  white-space: nowrap;
+}
+
+.force-global-strip .fgs-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.force-global-strip .fgs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 23px;
+  padding: 0 8px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--c, #f59e0b) 55%, var(--line-2));
+  background: color-mix(in srgb, var(--c, #f59e0b) 14%, var(--recess));
+  color: var(--bone);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color .14s ease, background .14s ease, transform .12s ease;
+}
+
+.force-global-strip .fgs-pill:hover {
+  border-color: color-mix(in srgb, var(--c, #f59e0b) 85%, var(--bone));
+  background: color-mix(in srgb, var(--c, #f59e0b) 24%, var(--card));
+}
+
+.force-global-strip .fgs-dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: var(--c, #f59e0b);
+  flex: none;
+}
+
+.force-global-strip .fgs-meta {
+  font: 500 10px/1 var(--f-mono);
+  color: #fcd89a;
+  opacity: .92;
+}
+
+.force-global-strip .fgs-hint {
+  color: #b7beb9;
+  font-size: 11px;
+}
+
+/* ── 4. Map VPN Slot Card — Active Global Mode & Non-Global Dimming ── */
+.slot-card.is-global {
+  border: 2px solid var(--c, var(--c-copper));
+  border-left-width: 4px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c, var(--c-copper)) 13%, var(--card)) 0%,
+    color-mix(in srgb, var(--c, var(--c-copper)) 4%, var(--card)) 100%
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c, var(--c-copper)) 52%, transparent),
+    0 0 28px -8px color-mix(in srgb, var(--c, var(--c-copper)) 48%, transparent),
+    0 14px 32px -18px #000;
+}
+
+.slot-card.is-global .sockets,
+.slot-card.has-force-rules .sockets {
+  top: 38px;
+  bottom: 10px;
+}
+
+.gr-svg-ico {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  display: block;
+}
+
+.sl-global-ribbon {
+  position: relative;
+  z-index: 2;
+  margin: -12px -14px 2px -32px;
+  padding: 6px 14px;
+  border-radius: 7px 7px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--c, var(--c-copper)) 34%, #181412) 0%,
+    color-mix(in srgb, var(--c, var(--c-copper)) 16%, #16191a) 100%
+  );
+  border-bottom: 1px solid color-mix(in srgb, var(--c, var(--c-copper)) 48%, transparent);
+  color: #fff2e6;
+}
+
+.sl-global-ribbon .sl-gr-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c, var(--c-copper));
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--c, var(--c-copper)) 28%, transparent),
+              0 0 8px color-mix(in srgb, var(--c, var(--c-copper)) 55%, transparent);
+  flex: none;
+  animation: kord-pulse-glow .85s ease-in-out 3;
+}
+
+.sl-global-ribbon .sl-gr-label {
+  font: 600 9.5px/1.1 var(--f-display);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: #fff2e6;
+}
+
+.sl-global-ribbon .sl-gr-meta {
+  margin-left: auto;
+  font: 500 10px/1 var(--f-mono);
+  color: color-mix(in srgb, var(--bone) 72%, var(--muted));
+  white-space: nowrap;
+}
+
+/* Gently dim inactive VPN cards while Global Mode is on so the Global VPN dominates */
+.board.is-global-mode .slot-card:not(.is-global):not(.direct-card):not(.direct) {
+  opacity: .52;
+  transition: opacity .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+
+.board.is-global-mode .slot-card:not(.is-global):not(.direct-card):not(.direct):hover,
+.board.is-global-mode .slot-card:not(.is-global):not(.direct-card):not(.direct).is-sel,
+.board.is-global-mode .slot-card:not(.is-global):not(.direct-card):not(.direct).drop-over {
+  opacity: 1;
+}
+
+/* ── 5. Map VPN Slot Card — Active PC-Wide Force Rules (Flush Rack Cap) ── */
+.slot-card.has-force-rules:not(.is-global) {
+  border-color: color-mix(in srgb, #e8a735 46%, var(--line-2));
+  border-left-color: var(--c, #e8a735);
+  box-shadow:
+    0 0 0 1px rgba(232, 167, 53, .14),
+    0 12px 24px -18px rgba(0, 0, 0, .7);
+}
+
+.sl-force-ribbon {
+  position: relative;
+  z-index: 2;
+  margin: -12px -14px 2px -32px;
+  padding: 5.5px 14px;
+  border-radius: 8px 8px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-bottom: 1px solid rgba(232, 167, 53, .28);
+  background: linear-gradient(
+    90deg,
+    rgba(232, 167, 53, .14) 0%,
+    rgba(232, 167, 53, .04) 100%
+  );
+  color: #f3d293;
+}
+
+.sl-force-ribbon .gr-svg-ico {
+  color: #e8b04a;
+}
+
+.sl-force-ribbon .sl-fr-label {
+  font: 600 10px/1.15 var(--f-body);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #f4d8a3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sl-force-ribbon .sl-fr-count {
+  margin-left: auto;
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(232, 167, 53, .16);
+  border: 1px solid rgba(232, 167, 53, .32);
+  font: 600 9.5px/1.1 var(--f-mono);
+  color: #fae3b5;
+  white-space: nowrap;
+}
+
+.sl-force-ribbon.is-shadowed {
+  border-bottom-style: dashed;
+  border-bottom-color: rgba(232, 167, 53, .2);
+  background: rgba(232, 167, 53, .04);
+  color: var(--muted);
+}
+
+.sl-force-ribbon.is-shadowed .gr-svg-ico,
+.sl-force-ribbon.is-shadowed .sl-fr-label {
+  color: var(--muted);
+  opacity: .75;
+}
+
+.sl-force-ribbon.is-shadowed .sl-fr-count {
+  background: transparent;
+  border-color: var(--line-2);
+  color: var(--muted);
+}
+
+/* ── 6. Direct Card Global Direct Presets Pill ── */
+.sl-gdir-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7.5px;
+  border-radius: 99px;
+  border: 1px solid rgba(123, 211, 137, .44);
+  background: rgba(123, 211, 137, .12);
+  color: #aeeeb9;
+  font: 600 10px/1 var(--f-mono);
+  white-space: nowrap;
+  flex: none;
+}
+
+/* ── 7. Statusbar Highlighted Routing Pill ── */
+#sbRouting.is-global,
+#sbRouting.has-force {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+#sbRouting .sb-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-block;
+}
+
+#sbRouting.is-global {
+  background: rgba(240, 138, 75, .2);
+  border: 1px solid rgba(240, 138, 75, .52);
+  color: #ffd8bd;
+}
+
+#sbRouting.is-global .sb-led {
+  background: var(--c-copper);
+  box-shadow: 0 0 6px rgba(240, 138, 75, .8);
+}
+
+#sbRouting.has-force {
+  background: rgba(232, 167, 53, .14);
+  border: 1px solid rgba(232, 167, 53, .4);
+  color: #f4d8a3;
+}
+
+#sbRouting.has-force .sb-led {
+  background: #e8b04a;
+  box-shadow: 0 0 5px rgba(232, 176, 74, .65);
+}
+
+/* ── 8. Rules Sidebar Slot Badges ── */
+.side-item .s-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.side-item .s-badge.glob-vpn {
+  background: rgba(240, 138, 75, .24);
+  border-color: rgba(240, 138, 75, .68);
+  color: #ffd8bd;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.side-item .s-badge.force-vpn {
+  background: rgba(245, 158, 11, .18);
+  border-color: rgba(245, 158, 11, .56);
+  color: #fcd89a;
+  font-weight: 600;
+}
+
+/* ── 9. App Inspector Global Mode Override Warning ── */
+.insp-global-warn {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 11px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--c, var(--c-copper)) 55%, transparent);
+  border-left: 3px solid var(--c, var(--c-copper));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c, var(--c-copper)) 15%, var(--recess)) 0%,
+    color-mix(in srgb, var(--c, var(--c-copper)) 7%, var(--recess)) 100%
+  );
+}
+
+.insp-global-warn .igw-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: #ffe2cc;
+}
+
+.insp-global-warn .igw-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c, var(--c-copper));
+  flex: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, var(--c-copper)) 24%, transparent);
+}
+
+.insp-global-warn .igw-text {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #d6d1c6;
+}
+
+.insp-global-warn .igw-text b {
+  color: var(--bone);
+  font-weight: 600;
+}
+
+.insp-global-warn .igw-btn {
+  align-self: flex-start;
+  border-color: color-mix(in srgb, var(--c, var(--c-copper)) 60%, var(--line-2));
+  background: color-mix(in srgb, var(--c, var(--c-copper)) 18%, var(--card));
+  color: var(--bone);
+  font-weight: 600;
+}
+
+.insp-global-warn .igw-btn:hover {
+  border-color: var(--bone);
+  background: color-mix(in srgb, var(--c, var(--c-copper)) 30%, var(--card-2));
+}
+
+/* ── 10. Real App Icons inside .tile (Map Cards & Inspector Header) ── */
+.tile.has-icon {
+  position: relative;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.tile .app-icon-img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35));
+}
+
+.i-head .tile .app-icon-img {
+  width: 28px;
+  height: 28px;
+}
+
+.tile .app-icon-img[hidden],
+.tile .tile-fallback[hidden] {
+  display: none;
+}
+
+.app.offline .tile.has-icon .app-icon-img {
+  filter: saturate(.62) drop-shadow(0 1px 2px rgba(0, 0, 0, .3));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .global-banner .gb-dot,
+  .sl-global-ribbon .sl-gr-dot,
+  .seg-group.rmode button[data-rmode="global"].is-on::before {
+    animation: none;
+  }
+}

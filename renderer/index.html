@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KORD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./global-rules.css" />
+</head>
+<body>
+  <div class="win" id="win">
+    <!-- ЕДИНАЯ ШАПКА -->
+    <header class="titlebar">
+      <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6.5 6.5 C15 6.5, 9 17.5, 17.5 17.5" stroke="#f08a4b" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="6" cy="6.5" r="3" fill="#131718" stroke="#ebe6db" stroke-width="1.7"/>
+          <circle cx="18" cy="17.5" r="3" fill="#131718" stroke="#ebe6db" stroke-width="1.7"/>
+        </svg>
+        <span class="wordmark">KORD</span>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Разделы">
+        <button class="tab is-active" role="tab" aria-selected="true" data-view="map" type="button">Карта</button>
+        <button class="tab" role="tab" aria-selected="false" data-view="vpns" type="button">Подписки <span class="count" id="vpnsCount">0</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-view="rules" type="button">Правила <span class="count" id="rulesCount">0</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-view="conns" type="button">Соединения <span class="count" id="connsCount">0</span></button>
+      </nav>
+
+      <div class="grow"></div>
+
+      <div class="seg-group rmode" role="radiogroup" aria-label="Режим маршрутизации">
+        <button role="radio" aria-checked="true" data-rmode="split" class="is-on" type="button" title="Маршрутизация по карточкам приложений и правилам слотов">По правилам</button>
+        <button role="radio" aria-checked="false" data-rmode="global" type="button" title="Весь трафик ПК через выбранный глобальный VPN-слот">Глобально</button>
+      </div>
+
+      <div class="seg-group mode" role="radiogroup" aria-label="Режим движка">
+        <button role="radio" aria-checked="true" data-mode="monitor" class="is-on" type="button" title="Только мониторинг, трафик не перенаправляется"><i></i>Выкл</button>
+        <button role="radio" aria-checked="false" data-mode="proxy" type="button" title="Системный прокси для браузеров и приложений"><i></i>Proxy</button>
+        <button role="radio" aria-checked="false" data-mode="tun" type="button" title="Перехват всех приложений и игр через TUN-интерфейс"><i></i>TUN<span class="adm-tag" id="tunLockTag" hidden>UAC</span></button>
+      </div>
+
+      <button class="tb-btn" id="openAuto" type="button" title="Настройки автозапуска Windows">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 2v6"/><path d="M4.4 4.6a5 5 0 1 0 7.2 0"/></svg>
+        <span>Автозапуск</span>
+      </button>
+      <button class="tb-btn icon" id="btnRefresh" type="button" title="Обновить состояние" aria-label="Обновить состояние">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.5V5h-2.5"/></svg>
+      </button>
+
+      <div class="winctl">
+        <button type="button" id="winMin" title="Свернуть" aria-label="Свернуть">─</button>
+        <button type="button" id="winMax" title="Развернуть" aria-label="Развернуть">▢</button>
+        <button type="button" id="winClose" class="x" title="Свернуть в трей" aria-label="Свернуть в трей">✕</button>
+      </div>
+    </header>
+
+    <div class="err-banner" id="errorBanner" hidden>
+      <span class="err-banner-ico" aria-hidden="true">⚠</span>
+      <span class="err-banner-text" id="errorBannerText"></span>
+      <button type="button" class="ico" id="errorBannerClose" aria-label="Скрыть">✕</button>
+    </div>
+
+    <div class="global-banner" id="globalBanner" hidden>
+      <div class="gb-text">
+        <span class="gb-dot" id="globalBannerDot"></span>
+        <span class="gb-badge">ГЛОБАЛЬНЫЙ РЕЖИМ АКТИВЕН</span>
+        <span class="gb-slot-name" id="globalBannerSlot">—</span>
+        <span class="gb-detail" id="globalBannerDetail">Весь трафик ПК идёт через этот VPN</span>
+      </div>
+      <button type="button" class="btn sm gb-exit-btn" id="btnBackToSplit">Вернуться в Split</button>
+    </div>
+
+    <main class="views">
+      <!-- ВКЛАДКА 1: КАРТА (2-СТОЛБЦОВАЯ ПАТЧ-ПАНЕЛЬ + ПРАВЫЙ ИНСПЕКТОР) -->
+      <section class="view is-active" id="view-map">
+        <div class="board" id="board">
+          <div class="board-grid" id="boardGrid">
+            <!-- Столбец 1: Приложения -->
+            <div class="col col-apps">
+              <div class="col-head">
+                <span>Приложения</span>
+                <span class="n" id="appsN">0</span>
+                <div class="col-acts">
+                  <button class="act toggle" id="btnHideInactive" type="button" aria-pressed="false" title="Скрыть не запущенные приложения">
+                    <i class="act-dot"></i><span>Активные</span>
+                  </button>
+                  <button class="act add-icon" id="btnAddApp" type="button" title="Добавить приложение" aria-label="Добавить приложение">+</button>
+                </div>
+              </div>
+              <div class="col-stack" id="appsList"></div>
+            </div>
+
+            <!-- Столбец 2: VPN-профили и выход -->
+            <div class="col col-slots">
+              <div class="col-head">
+                <span>VPN-профили</span>
+                <span class="n" id="slotsN">0</span>
+                <button class="port-chip" id="btnCopyRouterPort" type="button" title="Общий порт роутера (HTTP/SOCKS5) — клик скопирует адрес">:10800</button>
+                <div class="col-acts">
+                  <button class="act toggle" id="btnHideInactiveSlots" type="button" aria-pressed="false" title="Скрыть неиспользуемые VPN-профили">
+                    <i class="act-dot"></i><span>Активные</span>
+                  </button>
+                  <button class="act accent" id="btnAddVpnMap" type="button" title="Добавить подписку или VPN-ключ">+ VPN</button>
+                  <button class="act" id="btnTestAll" type="button" title="Проверить пинг и скорость всех выходов">Пинг</button>
+                </div>
+              </div>
+              <div class="col-stack slots-stack" id="slotsList"></div>
+            </div>
+          </div>
+
+          <svg class="cables" id="cables" aria-hidden="true"></svg>
+          <div class="labels" id="labels"></div>
+          <div class="marquee-box" id="marqueeBox" hidden></div>
+          <div class="multi-select-bar" id="multiSelectBar" hidden role="toolbar" aria-label="Групповые действия с приложениями"></div>
+
+          <div class="board-foot">
+            <span class="hint" id="hint"></span>
+            <span class="legend">
+              <span><i style="background:var(--ok)"></i>&lt; 250 мс</span>
+              <span><i style="background:var(--warn)"></i>250–700 мс</span>
+              <span><i style="background:var(--bad)"></i>&gt; 700 мс / ошибка</span>
+            </span>
+          </div>
+        </div>
+
+        <aside class="inspector" id="inspector" aria-live="polite" aria-hidden="true"></aside>
+      </section>
+
+      <!-- ВКЛАДКА 2: ПОДПИСКИ (ВСТРОЕННЫЙ VPN-МЕНЕДЖЕР + ПОДЭКРАН ПРОВЕРКИ) -->
+      <section class="view" id="view-vpns">
+        <div class="vpns-shell" id="vpnsShell">
+          <aside class="vpns-side">
+            <div class="side-top">
+              <button type="button" class="btn primary full" id="btnOpenVpnModal">+ Добавить VPN / Подписку</button>
+              <button type="button" class="btn full side-probe-btn" id="btnOpenProbeSubpage" title="Прогнать URL, домен или IP через все конфиги">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.6"/><path d="M10.8 10.8 14 14"/></svg>
+                <span>Проверка URL / IP</span>
+                <span class="s-badge" id="probeSideBadge" hidden>0</span>
+              </button>
+            </div>
+            <div class="side-sec-head">
+              <span>Источники</span>
+              <span class="n" id="vpnsSideCount">0</span>
+            </div>
+            <div class="side-list" id="sourcesList"></div>
+          </aside>
+          <div class="vpns-main" id="sourceDetail"></div>
+        </div>
+
+        <div class="probe-page" id="probeView" hidden>
+          <nav class="breadcrumbs" aria-label="Навигация">
+            <button type="button" class="bc-link" id="btnProbeBack">← Подписки</button>
+            <span class="bc-sep" aria-hidden="true">/</span>
+            <span class="bc-cur">Проверка ресурса</span>
+          </nav>
+
+          <div class="v-head">
+            <div>
+              <h2 class="v-title">Проверка ресурса</h2>
+              <p class="v-desc">Прогоняет URL, домен или IP:port через «Напрямую» и все ваши VPN-конфиги, показывая HTTP-статус (включая 403/геоблок) и задержку.</p>
+            </div>
+            <div class="head-right">
+              <div class="fchips" role="group" aria-label="Область проверки" id="probeScopeGroup">
+                <button type="button" class="fchip is-on" data-probe-scope="all">Все конфиги (1)</button>
+                <button type="button" class="fchip" data-probe-scope="slots">Только слоты (1)</button>
+              </div>
+            </div>
+          </div>
+
+          <form class="probe-bar" id="probeMainForm">
+            <input class="input mono" id="probeAddrInput" value="" placeholder="https://chatgpt.com, twitch.tv, 1.1.1.1 или 149.154.167.50:443" aria-label="Адрес для проверки" spellcheck="false" />
+            <input class="input mono probe-proc-inline" id="probeProcInput" list="runningExesList" placeholder="Процесс (опц., chrome.exe)" aria-label="Процесс для проверки" spellcheck="false" />
+            <button type="submit" class="btn primary" id="btnProbeRun">Прогнать</button>
+          </form>
+
+          <div class="probe-route-strip" id="probeVerdict">
+            <span class="dim">Введите URL, домен, IP или host:port — покажет текущий маршрут по правилам и проверит все конфиги</span>
+          </div>
+
+          <div class="probe-body" id="probeDynamicBody"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 3: ПРАВИЛА (СЛОТЫ + ПРЕСЕТЫ) -->
+      <section class="view" id="view-rules">
+        <aside class="rules-side">
+          <div class="rules-side-scroll">
+            <div class="side-sec-head">
+              <span>Правила VPN-слотов</span>
+              <span class="n" id="rulesSlotsCount">0</span>
+            </div>
+            <div class="side-list" id="rulesSlotsList"></div>
+
+            <div class="side-sec-head" style="margin-top:16px">
+              <span>Пресеты правил</span>
+              <div class="side-acts">
+                <button type="button" class="act-sm" id="btnNewPreset" title="Создать новый пресет правил">+ Пресет</button>
+                <button type="button" class="act-sm" id="btnImportV2rayN" title="Импортировать списки правил из локального v2rayN">↓ Из v2rayN</button>
+              </div>
+            </div>
+            <div class="side-list" id="rulesPresetsList"></div>
+          </div>
+        </aside>
+
+        <div class="rules-main" id="rulesEditor"></div>
+      </section>
+
+      <!-- ВКЛАДКА 4: ЖИВЫЕ СОЕДИНЕНИЯ -->
+      <section class="view" id="view-conns">
+        <div class="conns-main">
+          <div class="v-head conns-head">
+            <div class="conns-title-wrap">
+              <h2 class="v-title">Соединения</h2>
+              <span class="k-tag ok" id="connsTrafficBadge">↓ 0 Б · ↑ 0 Б</span>
+            </div>
+            <div class="head-right">
+              <button class="btn sm" id="btnPauseConns" type="button" title="Заморозить список для анализа">Пауза</button>
+              <button class="btn sm" id="btnToggleLog" type="button" title="Показать или скрыть журнал sing-box">Журнал</button>
+              <button class="btn sm danger" id="btnResetAllConns" type="button">Сбросить</button>
+            </div>
+          </div>
+          <div class="filters">
+            <input class="input" id="connFilter" type="search" placeholder="Процесс, адрес, слот или правило…" aria-label="Фильтр соединений" />
+            <div id="connChips" class="fchips"></div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="conns">
+              <thead>
+                <tr>
+                  <th>Процесс</th>
+                  <th>Адрес</th>
+                  <th>Маршрут</th>
+                  <th>Правило</th>
+                  <th style="text-align:right">↓ / ↑</th>
+                </tr>
+              </thead>
+              <tbody id="connsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <aside class="log-side" id="logSide">
+          <div class="log-head">
+            <h3>Журнал sing-box</h3>
+            <span class="live" id="logLiveBadge"><i></i>в эфире</span>
+            <button type="button" class="btn sm ghost" id="btnCopyLogs" title="Скопировать журнал">Копия</button>
+          </div>
+          <div class="log" id="engineLogs">Ожидание запуска роутера…</div>
+        </aside>
+      </section>
+    </main>
+
+    <!-- ОБЩИЙ ТОСТ (ВИДЕН НА ВСЕХ ВКЛАДКАХ) -->
+    <div class="toast" id="toast" role="status" aria-live="polite"><i></i><span></span></div>
+
+    <!-- СТАТУС-СТРОКА -->
+    <footer class="statusbar">
+      <span class="sb-mode" id="sbMode"><i></i>Загрузка…</span>
+      <span class="sep"></span>
+      <span id="sbRouting">Режим: По правилам</span>
+      <span class="sep"></span>
+      <span id="sbSysProxy">System Proxy: —</span>
+      <span class="sep"></span>
+      <span id="sbDefault">Остальное → —</span>
+      <span class="grow"></span>
+      <span id="sbConns">0 соединений</span>
+      <span class="sep"></span>
+      <span id="sbUpdated">—</span>
+    </footer>
+
+    <!-- ОБЩИЙ DATALIST ЗАПУЩЕННЫХ .EXE -->
+    <datalist id="runningExesList"></datalist>
+
+    <!-- МОДАЛ: ИМПОРТ VPN / ПОДПИСКИ -->
+    <div class="overlay" id="vpnOv" role="dialog" aria-modal="true" aria-labelledby="vpnTitle">
+      <form class="modal" id="vpnImportForm">
+        <div class="m-head">
+          <div>
+            <h2 id="vpnTitle">Добавить VPN или подписку</h2>
+            <p>Вставьте HTTPS-ссылку подписки или ключ (<code>vless://</code>, <code>hy2://</code>, <code>vmess://</code>, <code>trojan://</code>, <code>ss://</code>).</p>
+          </div>
+          <button type="button" class="ico" data-close aria-label="Закрыть">✕</button>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="vpnInput">Ссылка подписки или VPN-ключ</label>
+            <button type="button" class="btn sm" id="btnPasteVpn">Вставить из буфера</button>
+          </div>
+          <textarea class="textarea mono" id="vpnInput" rows="4" placeholder="https://sub.example.com/...&#10;или vless://uuid@host:443?..." required spellcheck="false"></textarea>
+        </div>
+
+        <label class="field">Название (опционально)
+          <input class="input" id="vpnNameInput" placeholder="Определится автоматически из подписки или ключа" maxlength="80" />
+        </label>
+
+        <div class="field-row">
+          <label class="field">Custom HWID (опционально)
+            <input class="input mono" id="vpnHwidInput" placeholder="По умолчанию используется HWID приложения" maxlength="64" spellcheck="false" />
+          </label>
+          <label class="field" style="width:190px;flex:none">User-Agent
+            <select class="sel plain" id="vpnUaInput">
+              <option value="auto">Auto (универсальный)</option>
+              <option value="happ">Happ</option>
+              <option value="v2rayn">v2rayN</option>
+              <option value="singbox">sing-box</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="modal-err" id="vpnModalErr" hidden></div>
+
+        <div class="m-foot">
+          <button type="button" class="btn first" data-close>Отмена</button>
+          <button type="submit" class="btn primary" id="btnVpnSubmit">Импортировать</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- МОДАЛ: ДОБАВИТЬ / РЕДАКТИРОВАТЬ ПРИЛОЖЕНИЕ -->
+    <div class="overlay" id="appOv" role="dialog" aria-modal="true" aria-labelledby="appTitle">
+      <form class="modal small" id="appForm">
+        <div class="m-head">
+          <div>
+            <h2 id="appTitle">Новое приложение</h2>
+            <p id="appSubtitle">Карточка появится слева на Карте, её штекер можно перетащить в любой VPN-слот.</p>
+          </div>
+          <button type="button" class="ico" data-close aria-label="Закрыть">✕</button>
+        </div>
+        <input type="hidden" id="appEditId" value="" />
+        <label class="field">Название
+          <input class="input" id="appNameInput" placeholder="например, Steam" required maxlength="60" />
+        </label>
+        <label class="field">Процессы .exe через запятую
+          <input class="input mono" id="appProcsInput" list="runningExesList" placeholder="steam.exe, steamwebhelper.exe" required spellcheck="false" />
+        </label>
+        <label class="field">Фильтр по папке (опционально, pathIncludes)
+          <input class="input mono" id="appPathInput" placeholder="например, Steam\steamapps\common\Game" spellcheck="false" />
+        </label>
+        <div class="field-row">
+          <label class="field">Тип
+            <select class="sel plain" id="appKindInput">
+              <option value="game">Игра (TUN)</option>
+              <option value="app">Приложение</option>
+              <option value="browser">Браузер</option>
+              <option value="dev">Разработка</option>
+            </select>
+          </label>
+          <label class="field">Куда направить
+            <select class="sel plain" id="appTargetInput"></select>
+          </label>
+        </div>
+        <div class="modal-err" id="appModalErr" hidden></div>
+        <div class="m-foot">
+          <button type="button" class="btn first" data-close>Отмена</button>
+          <button type="submit" class="btn primary" id="appSubmitBtn">Добавить</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- МОДАЛ: АВТОЗАПУСК (АВТОНОМНЫЙ, БЕЗ ВНЕШНИХ КЛИЕНТОВ) -->
+    <div class="overlay" id="autoOv" role="dialog" aria-modal="true" aria-labelledby="autoTitle">
+      <div class="modal small-med">
+        <div class="m-head">
+          <div>
+            <h2 id="autoTitle">Автозапуск Windows</h2>
+            <p>Автономный старт KORD при входе в систему.</p>
+          </div>
+          <button type="button" class="ico" data-close aria-label="Закрыть">✕</button>
+        </div>
+
+        <div class="sched" id="autoSchedBox">
+          <span class="chip" id="autoSchedChip"><i></i>Проверка…</span>
+          <div class="sched-text">
+            <b id="autoSchedTitle">Задача в Планировщике Windows</b>
+            <div class="dim" id="autoSchedSub">ProxyRouterStudio_AutoStart · при входе · без UAC</div>
+          </div>
+          <button type="button" class="btn primary" id="btnInstallAutostart">Включить</button>
+          <button type="button" class="btn danger" id="btnRemoveAutostart" hidden>Убрать</button>
+        </div>
+
+        <div class="seq seq-3">
+          <div class="step"><b>1</b><strong>Вход в Windows</strong>Планировщик без UAC</div>
+          <div class="step"><b>2</b><strong>KORD в трее</strong>Поднимает встроенный sing-box</div>
+          <div class="step"><b>3</b><strong id="seqModeLabel">TUN</strong>Все маршруты активны</div>
+        </div>
+
+        <form id="autostartForm">
+          <div class="m-group">
+            <h3>Параметры запуска</h3>
+            <label class="opt">
+              <span class="grow">Запускать свёрнутым в системный трей</span>
+              <span class="switch"><input type="checkbox" id="autoMinimizedInput" /><span></span></span>
+            </label>
+            <label class="opt">
+              <span class="grow">Режим движка после старта</span>
+              <select class="sel plain" id="autoStartupModeInput">
+                <option value="tun">TUN — игры и все приложения</option>
+                <option value="proxy">Proxy — системный прокси</option>
+                <option value="monitor">Выкл — только мониторинг</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="m-foot">
+            <span class="dim first" id="autoMsg" style="font-size:11.5px">Настройки применяются при следующем запуске.</span>
+            <button type="button" class="btn" data-close>Закрыть</button>
+            <button type="submit" class="btn primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- МОДАЛ: МУЛЬТИВЫБОР СЕРВЕРОВ И СЛОТОВ ДЛЯ АВТО-РЕЗЕРВА -->
+    <div class="overlay" id="fbPickerOv" role="dialog" aria-modal="true" aria-labelledby="fbPickerTitle">
+      <div class="modal fb-picker-modal">
+        <div class="m-head">
+          <div>
+            <h2 id="fbPickerTitle">Выбор серверов для авто-резерва</h2>
+            <p id="fbPickerSubtitle">Отметьте серверы, которые можно использовать в резерве. Снятые (например, LTE) не будут ни выбираться, ни пинговаться.</p>
+          </div>
+          <button type="button" class="ico" data-close aria-label="Закрыть">✕</button>
+        </div>
+
+        <div class="fbp-toolbar">
+          <input class="input" id="fbPickerSearch" type="search" placeholder="Поиск сервера, страны или слота…" autocomplete="off" />
+          <div class="fbp-quick">
+            <button type="button" class="btn sm" id="btnFbpSelectAll">Выбрать все</button>
+            <button type="button" class="btn sm" id="btnFbpNoLte" title="Отметить обычные серверы и снять LTE, белые списки, ⚠ и разделители">Без LTE и служебных</button>
+            <button type="button" class="btn sm" id="btnFbpSelectNone">Снять все</button>
+          </div>
+        </div>
+
+        <div class="fbp-list" id="fbPickerList"></div>
+
+        <div class="fbp-foot">
+          <label class="fbp-max">
+            <span>Авто-подбор:</span>
+            <select class="sel plain" id="fbPickerMaxSteps">
+              <option value="3">Топ 3</option>
+              <option value="5">Топ 5</option>
+              <option value="8">Топ 8</option>
+              <option value="24">Все выбранные</option>
+            </select>
+          </label>
+          <span class="grow"></span>
+          <button type="button" class="btn sm" id="btnFbpApplyManual" title="Поставить все отмеченные серверы/слоты в цепочку вручную">Применить вручную</button>
+          <button type="button" class="btn sm primary" id="btnFbpAutoPick" title="Пропинговать только отмеченные серверы и подобрать лучшую цепочку по RTT и независимости локаций">Авто-подбор из выбранных</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
